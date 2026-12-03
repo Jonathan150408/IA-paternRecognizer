@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using LLM01.Classes;
+using LLM01.classes;
 
 namespace LLM01
 {
@@ -11,7 +11,9 @@ namespace LLM01
     {
         static void Main(string[] args)
         {
-            Console.Write(Console.ReadLine()!.ToNormalized());
+            Tokenizer Tokenizer = new();
+            Console.Write("Full filepath please :");
+            Console.Write(Tokenizer.LoadCorpus(Console.ReadLine()!));
             Console.ReadKey(true);
         }
     }

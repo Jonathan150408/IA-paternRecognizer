@@ -11,7 +11,6 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <Nullable>enable</Nullable>
     <LangVersion>14.0</LangVersion>
-
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
@@ -46,6 +45,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="classes\Extensions.cs" />
     <Compile Include="classes\Tokenizer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

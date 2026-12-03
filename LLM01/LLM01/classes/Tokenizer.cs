@@ -1,39 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 
-namespace LLM01.Classes
+namespace LLM01.classes
 {
-    public static class Tokenizer
+    public class Tokenizer
     {
-        /// <summary>
-        /// Normalize the string and prepare it to be tokenized. 
-        /// 1. Lower the string
-        /// 2. Get rid of every accent
-        /// </summary>
-        /// <param name="input"></param>
-        /// <returns>A string ready to be tokenized</returns>
-        public static string ToNormalized(this string input)
         {
-            string output = input.ToLower();
-            new List<(string rule, string norm)>() {
-                (@"[àáâäãå]", "a"),
-                (@"[æ]", "ae"),
-                (@"[ç]", "c"),
-                (@"[éèêë]", "e"),
-                (@"[ìíîï]", "i"),
-                (@"[ñ]", "n"),
-                (@"[òóôöõ]", "o"),
-                (@"[œ]", "oe"),
-                (@"[ùúûü]", "u"),
-                (@"[ýÿ]", "y"),
-                (@"[’‘]", "'"),
-                (@"[“”«»]", "\""),
-                (@"[–—]", "-"),
-                (@"[…]", "...")
-            }.ForEach(pair => output = Regex.Replace(output, pair.rule, pair.norm));
 
-            return output;
         }
-        public static List<string> Tokenize(this string input) { return []; }
+
+        //public List<string> Tokenize(string input) { return []; }
     }
 }
