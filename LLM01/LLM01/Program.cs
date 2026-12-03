@@ -11,9 +11,6 @@ namespace LLM01
     {
         static void Main(string[] args)
         {
-            Tokenizer Tokenizer = new();
-            Console.Write("Full filepath please :");
-            Console.Write(Tokenizer.LoadCorpus(Console.ReadLine()!));
             Console.ReadKey(true);
         }
     }
