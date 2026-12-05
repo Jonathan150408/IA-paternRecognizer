@@ -42,7 +42,7 @@ namespace LLM01.classes
         /// </summary>
         /// <param name="path"></param>
         /// <exception cref="ArgumentException"></exception>
-        public Tokenizer(string path)
+        public Tokenizer(string path, int fusionResearchDepth = 8)
         {
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
@@ -50,37 +50,54 @@ namespace LLM01.classes
             // New object creation
             Corpus = File.ReadAllText(path).ToCharArray().ToList().Select(c => c.ToString()).ToList();
             Frequences = new();
+            Fusions = new();
             // Frequence computing
-            CountFrequences();
+            CountFrequences(fusionResearchDepth);
         }
 
-        private void CountFrequences()
+        private void CountFrequences(int depth)
         {
-            // Change the  1st pair's length
-            for (int length1 = 1; length1 < Corpus.Count - 1; length1++)
+            for (int i = 0; i < depth; i++)
             {
-                // Change the  2nd pair's length
-                for (int length2 = 1; length1 + length2 <= Corpus.Count; length2++)
+                // Browse the corpus and add every pair
+                for (int index = 0; index < Corpus.Count - 1; index++)
                 {
-                    // Browse the corpus and add every pair
-                    for (int index = 0; index + length1 + length2 <= Corpus.Count; index++)
+                    (string, string) pair = (Corpus[index], Corpus[index + 1]);
+                    if (Frequences.ContainsKey(pair))
                     {
-                        (string, string) pair = (Corpus.TakeListChunk(index, length1), Corpus.TakeListChunk(index + length1, length2));
-                        if (Frequences.ContainsKey(pair))
-                        {
-                            Frequences[pair] += 1;
-                        }
-                        else
-                        {
-                            Frequences.Add(pair, 1);
-                        }
+                        Frequences[pair] += 1;
+                    }
+                    else
+                    {
+                        Frequences.Add(pair, 1);
                     }
                 }
+                // Find most common pair
+                KeyValuePair<(string, string), uint> mostCommonPair = Frequences.OrderByDescending(p => p.Value).ElementAt(0);
+
+                // DEBUG
+                Console.WriteLine($"Depth = {i}, Most common pair = {mostCommonPair.Key.Item1} + {mostCommonPair.Key.Item2}");
+
+                // Merge every instance of that pair in the corpus
+                for (int j = 0; j < Corpus.Count - 1; j++)
+                {
+                    if (Corpus[j] == mostCommonPair.Key.Item1 && Corpus[j + 1] == mostCommonPair.Key.Item2)
+                    {
+                        Corpus[j] += Corpus[j + 1];
+                        Corpus.RemoveAt(j + 1);
+                    }
+                }
+
+                // Reset frequences
+                Frequences.Clear();
+
+                // Add merge to history
+                Fusions.Add((mostCommonPair.Key.Item1, mostCommonPair.Key.Item2));
             }
         }
         public void DebugShowFrequences()
         {
-            var selected = Frequences.Where(f => f.Value > 1);
+            var selected = Frequences.Where(f => f.Value > 0);
             selected.ToList().ForEach(f =>
             {
                 Console.WriteLine($"{f.Key.Item1} + {f.Key.Item2} possède {f.Value} occurences");
