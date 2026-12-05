@@ -48,22 +48,24 @@ namespace LLM01.classes
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
             // New object creation
-            Corpus = File.ReadAllText(path).Split().ToList();
-            Frequences = CountFrequences();
+            Corpus = File.ReadAllText(path).ToCharArray().ToList().Select(c => c.ToString()).ToList();
+            Frequences = new();
+            // Frequence computing
+            CountFrequences();
         }
 
-        private SortedDictionary<(string, string), uint> CountFrequences()
+        private void CountFrequences()
         {
             // Change the  1st pair's length
             for (int length1 = 1; length1 < Corpus.Count - 1; length1++)
             {
                 // Change the  2nd pair's length
-                for (int length2 = 1; length1 + length2 < Corpus.Count; length2++)
+                for (int length2 = 1; length1 + length2 <= Corpus.Count; length2++)
                 {
                     // Browse the corpus and add every pair
-                    for (int index = 0; index + length1 + length2 < Corpus.Count; index++)
+                    for (int index = 0; index + length1 + length2 <= Corpus.Count; index++)
                     {
-                        (string, string) pair = (Corpus[index].Take(length1).ToList<string>(), Corpus[index + 1]);
+                        (string, string) pair = (Corpus.TakeListChunk(index, length1), Corpus.TakeListChunk(index + length1, length2));
                         if (Frequences.ContainsKey(pair))
                         {
                             Frequences[pair] += 1;
@@ -75,10 +77,14 @@ namespace LLM01.classes
                     }
                 }
             }
-            
-
-            throw new NotImplementedException();
         }
-
+        public void DebugShowFrequences()
+        {
+            var selected = Frequences.Where(f => f.Value > 1);
+            selected.ToList().ForEach(f =>
+            {
+                Console.WriteLine($"{f.Key.Item1} + {f.Key.Item2} possède {f.Value} occurences");
+            });
+        }
     }
 }
