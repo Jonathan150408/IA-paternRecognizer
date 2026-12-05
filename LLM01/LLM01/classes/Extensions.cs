@@ -38,5 +38,12 @@ namespace LLM01.classes
 
             return output;
         }
+        /// <summary>
+        /// Takes a list of strings and concat them into one single string.
+        /// </summary>
+        /// <param name="list"></param>
+        /// <returns></returns>
+        public static string ConcatList(this List<string> list, string delimiter="") => string.Join(delimiter, list);
+        public static List<string> TakeListChunk(this List<string>)
     }
 }
