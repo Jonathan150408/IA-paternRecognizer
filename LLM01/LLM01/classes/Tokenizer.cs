@@ -42,66 +42,44 @@ namespace LLM01.classes
         /// </summary>
         /// <param name="path"></param>
         /// <exception cref="ArgumentException"></exception>
-        public Tokenizer(string path, int fusionResearchDepth = 8)
+        public Tokenizer(string path)
         {
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
             // New object creation
-            Corpus = File.ReadAllText(path).ToCharArray().ToList().Select(c => c.ToString()).ToList();
-            Frequences = new();
-            Fusions = new();
-            // Frequence computing
-            CountFrequences(fusionResearchDepth);
+            Corpus = File.ReadAllText(path).Split(['.', '?', '!', ';']).ToList();
+            Frequences = CountAllFrequences(Corpus);
         }
 
-        private void CountFrequences(int depth)
+        private SortedDictionary<(string, string), uint> CountAllFrequences(List<string> input)
         {
-            for (int i = 0; i < depth; i++)
+            input.ForEach(sentence =>
             {
-                // Browse the corpus and add every pair
-                for (int index = 0; index < Corpus.Count - 1; index++)
-                {
-                    (string, string) pair = (Corpus[index], Corpus[index + 1]);
-                    if (Frequences.ContainsKey(pair))
-                    {
-                        Frequences[pair] += 1;
-                    }
-                    else
-                    {
-                        Frequences.Add(pair, 1);
-                    }
-                }
-                // Find most common pair
-                KeyValuePair<(string, string), uint> mostCommonPair = Frequences.OrderByDescending(p => p.Value).ElementAt(0);
+                CountFrequences(sentence);
 
-                // DEBUG
-                Console.WriteLine($"Depth = {i}, Most common pair = {mostCommonPair.Key.Item1} + {mostCommonPair.Key.Item2}");
-
-                // Merge every instance of that pair in the corpus
-                for (int j = 0; j < Corpus.Count - 1; j++)
-                {
-                    if (Corpus[j] == mostCommonPair.Key.Item1 && Corpus[j + 1] == mostCommonPair.Key.Item2)
-                    {
-                        Corpus[j] += Corpus[j + 1];
-                        Corpus.RemoveAt(j + 1);
-                    }
-                }
-
-                // Reset frequences
-                Frequences.Clear();
-
-                // Add merge to history
-                Fusions.Add((mostCommonPair.Key.Item1, mostCommonPair.Key.Item2));
-            }
-        }
-        public void DebugShowFrequences()
-        {
-            var selected = Frequences.Where(f => f.Value > 0);
-            selected.ToList().ForEach(f =>
-            {
-                Console.WriteLine($"{f.Key.Item1} + {f.Key.Item2} possède {f.Value} occurences");
             });
+
+            throw new NotImplementedException();
+        }
+        private SortedDictionary<(string, string), uint> CountFrequences(string input)
+        {
+            // Vars
+            SortedDictionary<(string, string), uint> result = new();
+            List<char> chars = input.Split().ToList().Select(c => char.Parse(c)).ToList();
+
+            // Process
+            // Count every pair of chars (i, i + 1)
+            for (int i = 0; i < chars.Count - 1; i++)
+            {
+                if (result.ContainsKey((chars[i].ToString(), chars[i + 1].ToString())))
+                    result[(chars[i].ToString(), chars[i + 1].ToString())] += 1;
+                else
+                    result.Add((chars[i].ToString(), chars[i + 1].ToString()), 1);
+            }
+
+            // Return
+            return result;
         }
     }
 }
