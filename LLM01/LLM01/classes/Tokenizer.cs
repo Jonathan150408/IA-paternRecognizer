@@ -51,11 +51,16 @@ namespace LLM01.classes
 
             // New object creation
             Corpus = File.ReadAllText(path).Split(['.', '?', '!', ';']).ToList();
-            Frequences = CountFrequences(Corpus);
-            Thread.Sleep(1000);
+            CountFrequences(Corpus);
         }
 
-        private SortedList<(string, string), uint> CountFrequences(List<string> input)
+        /// <summary>
+        /// Counts word pairs across the input sentences and returns the most frequent pair.
+        /// </summary>
+        /// <remarks>When multiple pairs have the highest frequency, the pair with the smallest key is selected.</remarks>
+        /// <param name="input">The sentences whose word-pair frequencies are counted.</param>
+        /// <returns>The most frequent word-pair tuple and its frequency.</returns>
+        private ((string, string), uint) CountFrequences(List<string> input)
         {
             // Vars
             SortedList<(string, string), uint> result = new();
@@ -77,11 +82,16 @@ namespace LLM01.classes
                 });
             });
 
-            //throw new NotImplementedException();
-            var mostfound = result.Max(pair => pair.Value);
-            Console.WriteLine($"The most found pair is: {mostfound}");
-            return result;
+            // Get most found merge and return it
+            uint biggestValue = result.Max(pair => pair.Value);
+            var mostfound = result.Where(pair => pair.Value == biggestValue).OrderBy(pair => pair.Key).First();
+            return (mostfound.Key, mostfound.Value);
         }
+        /// <summary>
+        /// Counts the occurrences of each adjacent pair of characters in a string.
+        /// </summary>
+        /// <param name="input">The text to analyze.</param>
+        /// <returns>A sorted list containing each adjacent character pair and its frequency.</returns>
         private SortedList<(string, string), uint> CountSentenceFrequences(string input)
         {
             // Vars
