@@ -32,7 +32,7 @@ namespace LLM01.classes
         /// Each token has it's unique id.
         /// An id is a positive entire number.
         /// </summary>
-        private SortedDictionary<uint, string> Vocabulary { get; set; }
+        private SortedList<uint, string> Vocabulary { get; set; }
         /// <summary>
         /// Fusions: This is the history of all fusions that happened on the given text when tokenizing.
         /// </summary>
@@ -44,17 +44,25 @@ namespace LLM01.classes
         /// </summary>
         /// <param name="path"></param>
         /// <exception cref="ArgumentException"></exception>
-        public Tokenizer(string path, int vocabularySize = 100)
+        public Tokenizer(string path, int vocabularySize = 8000)
         {
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
             // New object creation
-            Corpus = File.ReadAllText(path).Split(['.', '?', '!', ';']).ToList();
+            var fileContent = File.ReadAllText(path);
+            Corpus = fileContent.Split(['.', '?', '!', ';']).ToList();
+            Vocabulary = [];
+            fileContent.ToCharArray().ToList().ForEach(c =>
+            {
+                if (!Vocabulary.ContainsValue(c.ToString())) Vocabulary.Add((uint)c, c.ToString());
+            });
+
+            // Compute fusions and vocabulary
             for (int i = 0; i < vocabularySize - 100; i++) // replace 100 by the initial vocabulary size
             {
                 var pair = CountFrequences();
-                MergePair(pair.Item1.Item1, pair.Item1.Item2);
+                MergePair(pair.key.firstPart, pair.key.secondPart);
             }
         }
 
@@ -63,7 +71,7 @@ namespace LLM01.classes
         /// </summary>
         /// <remarks>When multiple pairs have the highest frequency, the pair with the smallest key is selected.</remarks>
         /// <returns>The most frequent word-pair tuple and its frequency.</returns>
-        private ((string, string), uint) CountFrequences()
+        private ((string firstPart, string secondPart) key, uint value) CountFrequences()
         {
             // Vars
             SortedList<(string, string), uint> result = new();

@@ -12,8 +12,7 @@ namespace LLM01
     {
         static void Main(string[] args)
         {
-            Tokenizer tokenizer = new(Path.Combine(Directory.GetCurrentDirectory(), "data/corpus.txt"));
-
+            Tokenizer tokenizer = new(Path.Combine(Directory.GetCurrentDirectory(), "data/corpus.txt"), 30);
             Console.ReadKey(true);
         }
     }
