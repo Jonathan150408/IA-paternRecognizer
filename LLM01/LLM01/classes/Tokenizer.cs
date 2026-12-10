@@ -5,6 +5,8 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Runtime.Serialization.Formatters;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Xml.XPath;
 
 namespace LLM01.classes
 {
@@ -24,7 +26,7 @@ namespace LLM01.classes
         /// ab + c = 1
         /// a + bc = 1
         /// </summary>
-        private SortedDictionary<(string, string), uint> Frequences { get; set; }
+        private SortedList<(string, string), uint> Frequences { get; set; }
         /// <summary>
         /// Vocabulary: A simple list of token + id.
         /// Each token has it's unique id.
@@ -49,24 +51,42 @@ namespace LLM01.classes
 
             // New object creation
             Corpus = File.ReadAllText(path).Split(['.', '?', '!', ';']).ToList();
-            Frequences = CountAllFrequences(Corpus);
+            Frequences = CountFrequences(Corpus);
+            Thread.Sleep(1000);
         }
 
-        private SortedDictionary<(string, string), uint> CountAllFrequences(List<string> input)
-        {
-            input.ForEach(sentence =>
-            {
-                CountFrequences(sentence);
-
-            });
-
-            throw new NotImplementedException();
-        }
-        private SortedDictionary<(string, string), uint> CountFrequences(string input)
+        private SortedList<(string, string), uint> CountFrequences(List<string> input)
         {
             // Vars
-            SortedDictionary<(string, string), uint> result = new();
-            List<char> chars = input.Split().ToList().Select(c => char.Parse(c)).ToList();
+            SortedList<(string, string), uint> result = new();
+
+            // Process
+            input.ForEach(sentence =>
+            {
+                // Counts every pairs in the sentence and add it to the result
+                CountSentenceFrequences(sentence).ToList().ForEach(pair =>
+                {
+                    if (result.ContainsKey(pair.Key))
+                    {
+                        result[pair.Key] += pair.Value;
+                    }
+                    else
+                    {
+                        result.Add(pair.Key, pair.Value);
+                    }
+                });
+            });
+
+            //throw new NotImplementedException();
+            var mostfound = result.Max(pair => pair.Value);
+            Console.WriteLine($"The most found pair is: {mostfound}");
+            return result;
+        }
+        private SortedList<(string, string), uint> CountSentenceFrequences(string input)
+        {
+            // Vars
+            SortedList<(string, string), uint> result = new();
+            List<char> chars = input.ToCharArray().ToList();
 
             // Process
             // Count every pair of chars (i, i + 1)

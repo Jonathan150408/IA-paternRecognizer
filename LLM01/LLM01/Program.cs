@@ -12,7 +12,6 @@ namespace LLM01
         static void Main(string[] args)
         {
             Tokenizer tokenizer = new("C:\\Users\\jnats\\OneDrive\\Documents\\GitHub\\IA-paternRecognizer\\LLM01\\corpus.txt");
-            tokenizer.DebugShowFrequences();
 
             Console.ReadKey(true);
         }
