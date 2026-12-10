@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,7 +12,7 @@ namespace LLM01
     {
         static void Main(string[] args)
         {
-            Tokenizer tokenizer = new("C:\\Users\\jnats\\OneDrive\\Documents\\GitHub\\IA-paternRecognizer\\LLM01\\corpus.txt");
+            Tokenizer tokenizer = new(Path.Combine(Directory.GetCurrentDirectory(), "data/corpus.txt"));
 
             Console.ReadKey(true);
         }
