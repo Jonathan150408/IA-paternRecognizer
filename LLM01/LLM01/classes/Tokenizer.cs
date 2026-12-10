@@ -44,29 +44,33 @@ namespace LLM01.classes
         /// </summary>
         /// <param name="path"></param>
         /// <exception cref="ArgumentException"></exception>
-        public Tokenizer(string path)
+        public Tokenizer(string path, int vocabularySize = 100)
         {
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
             // New object creation
             Corpus = File.ReadAllText(path).Split(['.', '?', '!', ';']).ToList();
-            CountFrequences(Corpus);
+            for (int i = 0; i < vocabularySize - 100; i++) // replace 100 by the initial vocabulary size
+            {
+                var pair = CountFrequences();
+                MergePair(pair.Item1.Item1, pair.Item1.Item2);
+            }
         }
 
         /// <summary>
         /// Counts word pairs across the input sentences and returns the most frequent pair.
         /// </summary>
         /// <remarks>When multiple pairs have the highest frequency, the pair with the smallest key is selected.</remarks>
-        /// <param name="input">The sentences whose word-pair frequencies are counted.</param>
+        /// <param name="Corpus">The sentences whose word-pair frequencies are counted.</param>
         /// <returns>The most frequent word-pair tuple and its frequency.</returns>
-        private ((string, string), uint) CountFrequences(List<string> input)
+        private ((string, string), uint) CountFrequences()
         {
             // Vars
             SortedList<(string, string), uint> result = new();
 
             // Process
-            input.ForEach(sentence =>
+            this.Corpus.ForEach(sentence =>
             {
                 // Counts every pairs in the sentence and add it to the result
                 CountSentenceFrequences(sentence).ToList().ForEach(pair =>
@@ -110,6 +114,26 @@ namespace LLM01.classes
 
             // Return
             return result;
+        }
+        private int MergePair(string firstPart, string secondPart)
+        {
+            // Vars
+            int mergeCount = 0;
+
+            // Process
+            // Merge each occurence of the pair in the Corpus
+            for (int i = 0; i < Corpus.Count - 1; i++)
+            {
+                if (Corpus[i] == firstPart && Corpus[i + 1] == secondPart)
+                {
+                    Corpus[i] = firstPart + secondPart;
+                    Corpus.RemoveAt(i + 1);
+                    mergeCount++;
+                }
+            }
+
+            // Return
+            return mergeCount;
         }
     }
 }
