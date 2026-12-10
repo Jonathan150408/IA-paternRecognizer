@@ -38,15 +38,5 @@ namespace LLM01.classes
 
             return output;
         }
-        /// <summary>
-        /// Concatenates a chunk of strings from the specified list range.
-        /// </summary>
-        /// <remarks>The returned chunk ends at the exclusive position calculated by adding <paramref
-        /// name="fromIndex"/> and <paramref name="toIndex"/>.</remarks>
-        /// <param name="input">The list of strings to process.</param>
-        /// <param name="fromIndex">The zero-based starting index of the chunk.</param>
-        /// <param name="toIndex">The number of elements to include in the chunk.</param>
-        /// <returns>The concatenated strings in the selected chunk.</returns>
-        public static string TakeListChunk(this List<string> input, int fromIndex, int toIndex) => string.Concat(input.Take(fromIndex + toIndex).Skip(fromIndex).ToList());
     }
 }

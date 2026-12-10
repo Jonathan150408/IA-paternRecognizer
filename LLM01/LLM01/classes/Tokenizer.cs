@@ -62,7 +62,6 @@ namespace LLM01.classes
         /// Counts word pairs across the input sentences and returns the most frequent pair.
         /// </summary>
         /// <remarks>When multiple pairs have the highest frequency, the pair with the smallest key is selected.</remarks>
-        /// <param name="Corpus">The sentences whose word-pair frequencies are counted.</param>
         /// <returns>The most frequent word-pair tuple and its frequency.</returns>
         private ((string, string), uint) CountFrequences()
         {
