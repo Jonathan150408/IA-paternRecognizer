@@ -49,6 +49,12 @@ namespace LLM01.classes
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
+            // Init
+            Corpus = [];
+            Frequences = [];
+            Vocabulary = [];
+            Fusions = [];
+
             // New object creation
             var fileContent = File.ReadAllText(path);
             Corpus = fileContent.Split(['.', '?', '!', ';']).ToList();
