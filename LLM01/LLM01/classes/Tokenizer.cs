@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spectre.Console;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,10 +15,13 @@ namespace LLM01.classes
     {
         /// <summary>
         /// Corpus : The entire content given to the tokenizer to be able to fuse tokens.
+        /// The Corpus separates the sentences so no cross-sentence fusion can append.
+        /// <remarks>
         /// The larger the corpus, the more accurate the fusions.
         /// Loaded from a .txt file
+        /// </remarks>
         /// </summary>
-        private List<char> Corpus { get; set; }
+        private List<List<string>> Corpus { get; set; }
         /// <summary>
         /// Vocabulary: A simple list of token + id.
         /// Each token has it's unique id.
@@ -26,8 +30,9 @@ namespace LLM01.classes
         private SortedList<uint, string> Vocabulary { get; set; }
         /// <summary>
         /// Fusions: This is the history of all fusions that happened on the given text when tokenizing.
+        /// It contains all the fusions made on the corpus in the order. Keeping the order is vital, never shuffle the values.
         /// </summary>
-        public List<(string, string)> FusionHistory { get; private set; }
+        private List<(string, string)> FusionHistory { get; set; }
 
         /// <summary>
         /// Constructor: Create a new instance of the class 'Tokenizer' based on the file containing the corpus.
@@ -53,14 +58,31 @@ namespace LLM01.classes
             // +-------------------
             // | Values assignment
             // +-------------------
-            var fileContent = File.ReadAllText(path).ToCharArray().ToList();
-            Corpus = fileContent;
+            var fileContent = File.ReadAllText(path);
+            Corpus = fileContent.Split(['.', '?', '!', ';']).ToList().Select(sentence => sentence.ToCharArray().Select(character => character.ToString()).ToList()).ToList();
             // Add every letter to the vocabulary
             // Review: Id is currently equals to the char casted as uint, see with id generations for tokens in vocabulary
-            fileContent.ForEach(c =>
+            fileContent.ToCharArray().ToList().ForEach(c =>
             {
                 if (!Vocabulary.ContainsValue(c.ToString())) Vocabulary.Add((uint)c, c.ToString());
             });
+
+            // +-----------
+            // | Computing
+            // +-----------
+            // Perform the count-merge-add process until the vocabulary is full
+            while(Vocabulary.Count < vocabularySize)
+            {
+                var (prefix, suffix) = GetMostFrequentPair(this.Corpus);
+                int mergeCount = MergePair(prefix, suffix);
+                RegisterMergeRule(prefix, suffix);
+
+                // If the count is 0, no pair was merged - stop trying to merge and signal it. Then continue normally.
+                if (mergeCount <= 0)
+                {
+                    AnsiConsole.MarkupLine($"[yellow][italic]No pair was merged, are you sure the vocabulary size ({vocabularySize}) is adapted to the initial corpus size ({fileContent.ToCharArray().ToList().Count}) ?[/][/]");
+                }
+            }
         }
 
         /// <summary>
@@ -71,7 +93,7 @@ namespace LLM01.classes
         /// </remarks>
         /// <param name="input">All the tokens to analyse and then count.</param>
         /// <returns>A single pair of tokens called prefix and suffix.</returns>
-        private (string prefix, string suffix) GetMostFrequentPair(List<char> input)
+        private (string prefix, string suffix) GetMostFrequentPair(List<List<string>> input)
         {
             throw new NotImplementedException();
         }
@@ -86,11 +108,11 @@ namespace LLM01.classes
             throw new NotImplementedException();
         }
         /// <summary>
-        /// Adds the new token, made by adding prefix and suffix, to the merge history.
+        /// Adds the new token, made by adding prefix and suffix, to the merge history and the vocabulary.
         /// </summary>
         /// <param name="prefix">First part of the new token.</param>
         /// <param name="suffix">Second part of the new token.</param>
-        private void AddToMergeHistory(string prefix, string suffix)
+        private void RegisterMergeRule(string prefix, string suffix)
         {
             throw new NotImplementedException();
         }
