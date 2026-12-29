@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="LLM01/LLM01.csproj" Id="e2033060-c706-4b4a-8c38-bc03a021120a" />
+  <Project Path="LLM01.Tests/LLM01.Tests.csproj" />
 </Solution>
