@@ -46,29 +46,37 @@ namespace LLM01.classes
         /// <exception cref="ArgumentException"></exception>
         public Tokenizer(string path, int vocabularySize = 8000)
         {
+            // ┌-------¬
+            // | Check |
+            // └-------┘
             // Nonexistent file or wrong file type
             if (!File.Exists(path) || !path.EndsWith(".txt")) throw new ArgumentException("The given filepath doesn't meet the required conditions. It must be: existing, .txt");
 
-            // Init
+            // ┌------¬
+            // | Init |
+            // └------┘
             Corpus = [];
             Frequences = [];
             Vocabulary = [];
             Fusions = [];
 
-            // New object creation
+            // ┌-------------------¬
+            // | Values assignment |
+            // └-------------------┘
             var fileContent = File.ReadAllText(path);
+            // Split sentences and add them in Corpus
             Corpus = fileContent.Split(['.', '?', '!', ';']).ToList();
-            Vocabulary = [];
+            // Add every letter to the vocabulary
+            // Review: Id is currently equals to the char casted as uint, see with id generations for tokens in vocabulary
             fileContent.ToCharArray().ToList().ForEach(c =>
             {
                 if (!Vocabulary.ContainsValue(c.ToString())) Vocabulary.Add((uint)c, c.ToString());
             });
-
             // Compute fusions and vocabulary
-            for (int i = 0; i < vocabularySize - 100; i++) // replace 100 by the initial vocabulary size
+            for (int i = 0; i < vocabularySize - 100; i++) // Review: replace 100 by the initial vocabulary size
             {
-                var pair = CountFrequences();
-                MergePair(pair.key.firstPart, pair.key.secondPart);
+                var (key, value) = CountFrequences();
+                MergePair(key.firstPart, key.secondPart);
             }
         }
 
