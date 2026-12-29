@@ -80,7 +80,8 @@ namespace LLM01.classes
                 // If the count is 0, no pair was merged - stop trying to merge and signal it. Then continue normally.
                 if (mergeCount <= 0)
                 {
-                    AnsiConsole.MarkupLine($"[yellow][italic]No pair was merged, are you sure the vocabulary size ({vocabularySize}) is adapted to the initial corpus size ({fileContent.ToCharArray().ToList().Count}) ?[/][/]");
+                    AnsiConsole.MarkupLine($"[blue]! INFO: [italic]No pair was merged, are you sure the vocabulary size ({vocabularySize}) is adapted to the initial corpus size ({fileContent.ToCharArray().ToList().Count}) ?[/][/]");
+                    // To resume coding, here, add an early exit if no new pair was merged
                 }
             }
         }
@@ -93,9 +94,44 @@ namespace LLM01.classes
         /// </remarks>
         /// <param name="input">All the tokens to analyse and then count.</param>
         /// <returns>A single pair of tokens called prefix and suffix.</returns>
-        private (string prefix, string suffix) GetMostFrequentPair(List<List<string>> input)
+        private static (string prefix, string suffix) GetMostFrequentPair(List<List<string>> input)
         {
-            throw new NotImplementedException();
+            // +------
+            // | Vars
+            // +------
+            SortedList<(string prefix, string suffix), uint> scoreBoard = [];
+
+            // +-------
+            // | Count
+            // +-------
+            input.ForEach(sentence =>
+            {
+                // For every char in the sentence
+                for (int i = 0; i < sentence.Count - 1; i++)
+                {
+                    if (scoreBoard.ContainsKey((sentence[i], sentence[i + 1])))
+                    {
+                        scoreBoard[(sentence[i], sentence[i + 1])] += 1;
+                    }
+                    else
+                    {
+                        scoreBoard.Add((sentence[i], sentence[i + 1]), 1);
+                    }
+                }
+            });
+
+            // +--------
+            // | Result
+            // +--------
+            // 1. Where to get the row with max value
+            // 3. OrderBy to order the results (if more than one) alphabeticaly
+            // 4. First to only get the first row
+            // 5. .Key to only return the key
+            uint maxValue = scoreBoard.MaxBy(row => row.Value).Value;
+            return scoreBoard.Where(row => row.Value == maxValue)
+                .OrderBy(row => row.Key)
+                .First()
+                .Key;
         }
         /// <summary>
         /// Merge the most reccurent pair of tokens.
