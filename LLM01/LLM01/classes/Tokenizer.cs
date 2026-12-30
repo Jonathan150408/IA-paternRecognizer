@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http.Headers;
+using System.Net.Mail;
 using System.Runtime.Serialization.Formatters;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -64,7 +65,7 @@ namespace LLM01.classes
             // Review: Id is currently equals to the char casted as uint, see with id generations for tokens in vocabulary
             fileContent.ToCharArray().ToList().ForEach(c =>
             {
-                if (!Vocabulary.ContainsValue(c.ToString())) Vocabulary.Add((uint)c, c.ToString());
+                if (!Vocabulary.ContainsValue(c.ToString())) Vocabulary.Add((uint)Vocabulary.Count, c.ToString());
             });
 
             // +-----------
@@ -76,13 +77,22 @@ namespace LLM01.classes
             {
                 var (prefix, suffix) = GetMostFrequentPair(this.Corpus);
                 int mergeCount = MergePair(prefix, suffix);
-                RegisterMergeRule(prefix, suffix);
 
                 // If the count is 0, no pair was merged - stop trying to merge and signal it. Then continue normally.
                 if (mergeCount <= 0)
                 {
                     AnsiConsole.MarkupLine($"[blue]! INFO: [italic]No pair was merged, are you sure the vocabulary size ({vocabularySize}) is adapted to the initial corpus size ({fileContent.ToCharArray().ToList().Count}) ?[/][/]");
                     validMerge = false;
+                    return;
+                }
+                bool registered = RegisterMergeRule(prefix, suffix);
+
+                // If registered is false, it means something went wrong while registering new merge rule
+                if (!registered)
+                {
+                    AnsiConsole.MarkupLine($"[yellow]!! WARNING: [italic]The tokenizer encountered an error while registering new pair. Either not pair was given or the pair was already merged.[/][/]");
+                    validMerge = false;
+                    return;
                 }
             }
         }
@@ -124,6 +134,7 @@ namespace LLM01.classes
             // +--------
             // | Result
             // +--------
+            if (scoreBoard.Count == 0) throw new Exception("Not able to merge any tokens, scoreboard is empty");
             // 1. Where to get the row with max value
             // 3. OrderBy to order the results (if more than one) alphabeticaly
             // 4. First to only get the first row
@@ -142,16 +153,46 @@ namespace LLM01.classes
         /// <returns>The number of fusion applied.</returns>
         private int MergePair(string prefix, string suffix)
         {
-            throw new NotImplementedException();
+            // +------
+            // | Vars
+            // +------
+            int mergeCount = 0;
+
+            // +-----------
+            // | Computing
+            // +-----------
+            // Merge every instance of "a" + "b" into "ab", where "a" is the prefix and "b" is the suffix
+            Corpus.ForEach(sentence =>
+            {
+                for (int i = 0; i < sentence.Count - 1; i++)
+                {
+                    if (sentence[i] == prefix && sentence[i + 1] == suffix)
+                    {
+                        sentence[i] = prefix + suffix;
+                        sentence.RemoveAt(i + 1);
+                        mergeCount++;
+                    }
+                }
+            });
+
+            // +--------
+            // | Return
+            // +--------
+            return mergeCount;
         }
         /// <summary>
         /// Adds the new token, made by adding prefix and suffix, to the merge history and the vocabulary.
         /// </summary>
         /// <param name="prefix">First part of the new token.</param>
         /// <param name="suffix">Second part of the new token.</param>
-        private void RegisterMergeRule(string prefix, string suffix)
+        /// <returns>True if the operation was successful, false if something went wrong.</returns>
+        private bool RegisterMergeRule(string prefix, string suffix)
         {
-            throw new NotImplementedException();
+            // Add prefix and suffix to fusion history
+            FusionHistory.Add((prefix, suffix));
+            // Add prfix + suffix to vocabulary
+            // And also return true if 1. vocabulary has been updated && FusionHistory contains exactly one record for prefix, suffix
+            return Vocabulary.TryAdd<uint, string>((uint)Vocabulary.Count, prefix + suffix) && FusionHistory.Where(row => row == (prefix, suffix)).Count() == 1;
         }
     }
 }
