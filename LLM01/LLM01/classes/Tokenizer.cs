@@ -71,7 +71,8 @@ namespace LLM01.classes
             // | Computing
             // +-----------
             // Perform the count-merge-add process until the vocabulary is full
-            while(Vocabulary.Count < vocabularySize)
+            bool validMerge = true;
+            while(Vocabulary.Count < vocabularySize && validMerge)
             {
                 var (prefix, suffix) = GetMostFrequentPair(this.Corpus);
                 int mergeCount = MergePair(prefix, suffix);
@@ -81,7 +82,7 @@ namespace LLM01.classes
                 if (mergeCount <= 0)
                 {
                     AnsiConsole.MarkupLine($"[blue]! INFO: [italic]No pair was merged, are you sure the vocabulary size ({vocabularySize}) is adapted to the initial corpus size ({fileContent.ToCharArray().ToList().Count}) ?[/][/]");
-                    // To resume coding, here, add an early exit if no new pair was merged
+                    validMerge = false;
                 }
             }
         }
